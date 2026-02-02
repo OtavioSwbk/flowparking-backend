@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fp-postgres
+    environment:
+      POSTGRES_DB: flowparking
+      POSTGRES_USER: flowparking
+      POSTGRES_PASSWORD: troque_essa_senha
+    ports:
+      - "5432:5432"
+    volumes:
+      - fp_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowparking -d flowparking"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    container_name: fp-api
+    env_file:
+      - .env
+    ports:
+      - "3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  fp_pg:
